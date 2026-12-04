@@ -4,11 +4,11 @@ A dependency-free, CPU-only rock-paper-scissors game. Open `index.html` in a mod
 
 ## Play
 
-Choose Rock, Paper or Scissors (keyboard 1/2/3). Each round the agent samples its move before the human chooses; a SHA-256 commitment and reveal are available in the fairness panel. The agent learns every 24 rounds. Refresh or reset to restore pretrained weights. No player history is transmitted by the game.
+Choose Rock, Paper or Scissors (keyboard 1/2/3). Each round the agent samples its move before the human chooses; a SHA-256 commitment and reveal are available in the fairness panel. The arena reveals the human's move on the left and the agent's on the right, using inline SVG illustrations and winner highlighting. The last completed round's action distribution is hidden by default; click its disclosure panel to inspect it. The agent learns every 24 rounds by default. Set any integer from 1–512 in the PPO update interval field and click Apply. Changes during a partially filled rollout take effect at the next rollout boundary; the dashboard reports the active and queued interval and actual last training batch size. Refresh or reset to restore pretrained weights. No player history is transmitted by the game.
 
 ## PPO
 
-24 input features, 24 tanh hidden units, three policy logits and one value output (700 parameters). Features encode past actions/outcomes, move frequencies and conditional transitions. Immediate reward +1/0/-1, gamma=0, PPO clipping 0.2, Adam learning rate 0.003, entropy coefficient 0.012, four online epochs, mini-batch 8. The 24-sample rollout is discarded after each update. The initial weights were pretrained for 42,240 simulated rounds using seeded opponents. Run `node train.cjs` to reproduce the checkpoint (printed as JSON).
+24 input features, 24 tanh hidden units, three policy logits and one value output (700 parameters). Features encode past actions/outcomes, move frequencies and conditional transitions. Immediate reward +1/0/-1, gamma=0, PPO clipping 0.2, Adam learning rate 0.003, entropy coefficient 0.012, four online epochs, mini-batch 8. The configurable rollout (24 samples by default) is discarded after each update. A mini-batch is at most 8 samples; smaller and non-multiple-of-8 rollout sizes are supported. The initial weights were pretrained for 42,240 simulated rounds using seeded opponents. Run `node train.cjs` to reproduce the checkpoint (printed as JSON).
 
 ## Simulation results
 
