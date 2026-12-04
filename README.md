@@ -4,13 +4,27 @@ A dependency-free, CPU-only rock-paper-scissors game. Open `index.html` in a mod
 
 ## Play
 
-Choose Rock, Paper or Scissors (keyboard 1/2/3). Each round the agent samples its move before the human chooses; a SHA-256 commitment and reveal are available in the fairness panel. The arena reveals the human's move on the left and the agent's on the right, using inline SVG illustrations and winner highlighting. The last completed round's action distribution is hidden by default; click its disclosure panel to inspect it. The agent learns every 24 rounds by default. Set any integer from 1–512 in the PPO update interval field and click Apply. Changes during a partially filled rollout take effect at the next rollout boundary; the dashboard reports the active and queued interval and actual last training batch size. Refresh or reset to restore pretrained weights. No player history is transmitted by the game.
+Choose Rock, Paper or Scissors (keyboard 1/2/3). Each round the agent samples its move before the human chooses; a SHA-256 commitment and reveal are available in the fairness panel. The arena reveals the human's move on the left and the agent's on the right, using inline SVG illustrations and winner highlighting. The last completed round's action distribution is hidden by default; click its disclosure panel to inspect it. Each selected PPO agent learns every 24 rounds by default. Set any integer from 1–512 in the PPO update interval field and click Apply. Changes during a partially filled rollout take effect at the next rollout boundary; the dashboard reports the active and queued interval and actual last training batch size. Refresh or reset to restore pretrained weights. No player history is transmitted by the game.
 
-## Automated simulation
+## Participants and automated simulation
 
-Select the left participant (Human or Random) and right participant (PPO agent or Random). Human matchups use the move buttons. Choosing Random on the left automatically runs the selected automated matchup for the configured number of rounds (default 100; range 1–100,000). Change the round count or PPO interval and click Run simulation to start a fresh experiment. Each fresh match restores the original pretrained checkpoint when PPO is selected.
+Both left and right selectors support all nine modes:
 
-Random moves are independent uniform draws from rock, paper and scissors; random participants do not train. Both interactive and automated games use the same transition and reward function. Every simulated round records both moves, updates scores and cumulative history, and (for PPO) adds a real on-policy sample. Every full rollout triggers the same four-epoch PPO optimization as manual play. For example, 100 rounds at an interval of 24 execute four updates, leaving four samples in an incomplete rollout; there is no extra partial-batch update. Simulation skips intermediate DOM rendering, animation and commitment hashing, yielding periodically to the browser. It displays the final round, aggregate win/draw rates, cumulative chart and actual update count. The SHA-256 commitment panel is available only during human play.
+| Strategy | Behaviour |
+|---|---|
+| Human | Manual choice; two humans can play on the same device by taking turns entering hidden moves |
+| PPO agent | Independent online actor–critic policy, initialized from the pretrained checkpoint |
+| Random | Independent uniform choices |
+| Rock-biased | Rock 70%, paper 15%, scissors 15% |
+| Sequential | Rock → paper → scissors, repeating from rock |
+| Win-stay | Repeat own last move after a win; otherwise uniform random |
+| Lose-shift | After a loss, choose uniformly between the two other moves; otherwise repeat |
+| Reactive | Counter the opponent's previous move |
+| Adaptive | Rotate rock-biased, sequential, win-stay, lose-shift, reactive and random every 25 rounds |
+
+History-dependent strategies use a uniform choice when no history exists. Adaptive starts with the rock-biased rule; sequential phases use the global round index. Rule-based strategies do not update weights.
+
+Any two non-human participants automatically run the selected number of rounds (default 100; range 1–100,000). Click Run simulation to repeat with new settings. Each new match starts with fresh history and fresh pretrained PPO weights. Both moves are sampled using only past history before any rewards or model updates. Each PPO has its own model, optimizer, history (own reward and actions), and rollout. The dashboard reports total PPO updates and per-side rollout counts; with two PPO agents, 100 rounds at interval 24 produce four updates per agent, eight total. Incomplete final batches are not trained. Intermediate DOM rendering, animations and commitment hashing are skipped. The last round, aggregate rates, chart and hidden per-side action distributions are shown at completion. A SHA-256 commitment is available in human-versus-automated play; local two-human mode hides the first selection in the interface but is not a secure protocol.
 
 ## PPO
 
