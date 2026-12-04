@@ -3,33 +3,37 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Play rock paper scissors against an online PPO reinforcement learning agent, entirely on your CPU.">
-<title>Human vs PPO | Rock Paper Scissors</title>
+<title>Rock Paper Scissors | PPO Lab</title>
 <style>
 :root{color-scheme:dark;--bg:#0b101b;--card:#121b2b;--line:#28364c;--text:#e9effa;--muted:#a0aec4;--ai:#60e2ba;--human:#aebdff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182742 0,var(--bg) 55%);color:var(--text);font:16px/1.5 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:40px 20px 30px}header{margin-bottom:25px}.eyebrow{color:var(--ai);letter-spacing:.15em;font-size:.75rem;font-weight:700}h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.08;margin:12px 0}h2{font-size:1.05rem;margin:0 0 12px}p{margin:8px 0;color:var(--muted)}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:15px 0}.stats,.choices,.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat,.metric{background:#0d1523;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}.stat strong{display:block;font-size:2.25rem;line-height:1.2;font-variant-numeric:tabular-nums}.stat small,.metric small,small{color:var(--muted)}.human{color:var(--human)}.ai{color:var(--ai)}button{font:inherit;color:inherit;background:#1c2a40;border:1px solid #3a4b66;border-radius:12px;padding:13px;cursor:pointer}button:hover:not(:disabled){background:#293d59;border-color:var(--ai)}button:focus-visible{outline:3px solid var(--ai);outline-offset:3px}button:disabled{opacity:.5;cursor:default}.move{font-size:1.1rem;font-weight:700;min-height:100px}.move span{display:block;font-size:2.3rem}.move small{display:block;font-size:.75rem;font-weight:400}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.result{min-height:58px;font-size:1.1rem;font-weight:600;margin:18px 0 6px}.metric strong{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}.bars{display:flex;gap:10px;margin:16px 0}.barcell{flex:1;min-width:0}.track{height:7px;background:#29364b;border-radius:9px;overflow:hidden}.fill{height:100%;background:var(--ai);transition:width .18s}.barcell small{display:block;margin:4px 0}canvas{display:block;width:100%;height:215px}.legend{display:flex;gap:16px;font-size:.85rem}.tiny{font-size:.82rem;overflow-wrap:anywhere}code{font-size:.75rem;color:var(--ai);word-break:break-all}details{margin:14px 0}summary{cursor:pointer;color:var(--muted)}a{color:var(--ai)}.pill{border:1px solid var(--line);padding:5px 10px;border-radius:99px;color:var(--ai);font-size:.75rem}footer{color:var(--muted);font-size:.8rem;margin:20px 0}@media(max-width:480px){main{padding:24px 12px}.panel{padding:15px}.stat,.metric{padding:10px 4px}.move{padding:6px;font-size:.95rem}.stat strong{font-size:1.8rem}}
 
 .arena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin-top:20px}.fighter{min-width:0;text-align:center;border:1px solid var(--line);border-radius:16px;padding:16px 8px 12px;background:radial-gradient(ellipse at 50% 40%,#26334c,#0d1523 70%);transition:border-color .2s,box-shadow .2s}.fighter.agent-side{background:radial-gradient(ellipse at 50% 40%,#153d3d,#0d1523 70%)}.fighter.winner{border-color:#60e2ba;box-shadow:0 0 24px #60e2ba25}.fighter.loser{border-color:#85546c}.fighter.drawn{border-color:#73839f}.side-title{font-weight:800;letter-spacing:.09em;text-transform:uppercase;font-size:.75rem}.portrait{display:grid;place-items:center;height:clamp(104px,23vw,180px);margin:8px 0}.portrait svg{width:min(100%,175px);height:100%;overflow:visible}.portrait.revealed svg{animation:pop-in .26s cubic-bezier(.2,.8,.3,1.3) both}.move-name{font-size:clamp(1rem,3.2vw,1.55rem);font-weight:800}.outcome-tag{min-height:1.2em;font-size:.8rem;color:var(--muted)}.fighter.winner .outcome-tag{color:var(--ai)}.versus{font-size:.8rem;letter-spacing:.12em;font-weight:900;color:var(--muted)}.result{text-align:center;min-height:30px;margin:12px 0 18px}.result[data-outcome="win"]{color:var(--human)}.result[data-outcome="loss"]{color:var(--ai)}.result[data-outcome="draw"]{color:var(--muted)}.move .choice-art{display:block;width:54px;height:54px;margin:0 auto 5px}.choice-art svg{width:100%;height:100%}.config{margin:16px 0;padding:14px;background:#0d1523;border:1px solid var(--line);border-radius:12px}.config label{font-size:.9rem;font-weight:650}.config input{width:110px;background:#1c2a40;border:1px solid #3a4b66;color:var(--text);font:inherit;padding:9px;border-radius:9px}.config input:focus-visible{outline:2px solid var(--ai)}.config button{padding:9px 13px}.config form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}.config p{margin:5px 0}.rollout-track{height:7px;overflow:hidden;border-radius:8px;background:#29364b}.rollout-track div{height:100%;background:var(--ai);width:0;transition:width .18s}.policy-toggle{border:1px solid var(--line);border-radius:12px;padding:12px;margin:18px 0}.policy-toggle summary{font-weight:650;color:var(--text)}.policy-toggle[open] summary{color:var(--ai)}.policy-toggle summary::after{content:" — click to reveal";font-size:.78rem;font-weight:400;color:var(--muted)}.policy-toggle[open] summary::after{content:" — click to hide"}.round-label{font-size:.76rem;color:var(--muted);margin:0 0 8px;text-align:center}@keyframes pop-in{from{opacity:.4;transform:scale(.82) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}@media(max-width:480px){.arena{gap:6px}.fighter{padding:12px 5px 9px}.versus{font-size:.65rem}.move .choice-art{width:43px;height:43px}}
+
+[hidden]{display:none!important}.match-config{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 18px}.match-config label,.simulation-config label{display:block;font-size:.83rem;font-weight:650;color:var(--muted);margin-bottom:5px}.match-config select,.simulation-config input{width:100%;background:#0d1523;border:1px solid #3a4b66;border-radius:10px;padding:11px;color:var(--text);font:inherit}.match-config select:focus-visible,.simulation-config input:focus-visible{outline:2px solid var(--ai)}.simulation-config{background:#0d1523;border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.simulation-config form{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.simulation-config form>div{flex:1;min-width:120px}.simulation-config button{padding:11px 14px}.simulation-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.simulation-summary strong{font-size:1.3rem;display:block}.simulation-summary .metric{padding:9px 5px}.simulation-mode .portrait svg{animation:none!important}.simulation-mode .fighter{transition:none}.sim-note{font-size:.8rem;color:var(--muted)}.sim-note:empty{display:none}
 </style>
 </head><body><main>
-<header><div class="eyebrow">ONLINE REINFORCEMENT LEARNING / 01</div><h1>Can the machine<br>learn your next move?</h1><p>Play rock, paper, scissors against a PPO agent that adapts to your decisions. It updates its policy using only past experience, at an interval you control.</p><span class="pill">CPU only · No server · No tracking</span></header>
+<header><div class="eyebrow">ONLINE REINFORCEMENT LEARNING / 01</div><h1>Can the machine<br>learn your next move?</h1><p>Play against an adaptive PPO agent or a uniformly random opponent. Run automated matchups to compare strategies without waiting for animations.</p><span class="pill">CPU only · No server · No tracking</span></header>
 <section class="panel" aria-label="Game">
-<div class="toolbar"><h2>Human vs. PPO</h2><button id="reset">Reset session</button></div>
-<div class="stats"><div class="stat"><small>Your wins</small><strong class="human" id="human">0</strong></div><div class="stat"><small>Draws</small><strong id="draw">0</strong></div><div class="stat"><small>Agent wins</small><strong class="ai" id="ai">0</strong></div></div>
-<div class="arena" aria-label="Last round moves">
-<div class="fighter human-side" id="human-fighter"><div class="side-title human">You</div><div class="portrait" id="human-art" aria-hidden="true"></div><div class="move-name" id="human-move">Ready?</div><div class="outcome-tag" id="human-tag">Waiting for move</div></div>
+<div class="toolbar"><h2 id="match-title">Human vs. PPO</h2><button id="reset">Reset session</button></div>
+<div class="match-config"><div><label for="left-player">Left player</label><select id="left-player"><option value="human" selected>Human</option><option value="random">Random</option></select></div><div><label for="right-player">Right player</label><select id="right-player"><option value="ppo" selected>PPO agent</option><option value="random">Random</option></select></div></div>
+<div class="simulation-config"><form id="simulation-form"><div><label for="simulation-rounds">Simulation rounds</label><input id="simulation-rounds" type="number" min="1" max="100000" step="1" value="100" required></div><button id="run-simulation" type="submit" disabled>Run simulation</button></form><p id="simulation-help" class="tiny">Select Random on the left to automatically run a fresh simulation using the selected matchup and round count.</p><p id="simulation-status" role="status" class="sim-note"></p><div id="simulation-summary" class="simulation-summary" hidden><div class="metric"><small>Left win rate</small><strong id="left-rate">—</strong></div><div class="metric"><small>Draw rate</small><strong id="draw-rate">—</strong></div><div class="metric"><small>Right win rate</small><strong id="right-rate">—</strong></div></div></div>
+<div class="stats"><div class="stat"><small id="left-score-label">Your wins</small><strong class="human" id="human">0</strong></div><div class="stat"><small>Draws</small><strong id="draw">0</strong></div><div class="stat"><small id="right-score-label">Agent wins</small><strong class="ai" id="ai">0</strong></div></div>
+<div class="arena" id="arena" aria-label="Last round moves">
+<div class="fighter human-side" id="human-fighter"><div class="side-title human" id="left-title">You</div><div class="portrait" id="human-art" aria-hidden="true"></div><div class="move-name" id="human-move">Ready?</div><div class="outcome-tag" id="human-tag">Waiting for move</div></div>
 <div class="versus" aria-hidden="true">VS</div>
-<div class="fighter agent-side" id="agent-fighter"><div class="side-title ai">PPO agent</div><div class="portrait" id="agent-art" aria-hidden="true"></div><div class="move-name" id="agent-move">Ready?</div><div class="outcome-tag" id="agent-tag">Move hidden</div></div>
+<div class="fighter agent-side" id="agent-fighter"><div class="side-title ai" id="right-title">PPO agent</div><div class="portrait" id="agent-art" aria-hidden="true"></div><div class="move-name" id="agent-move">Ready?</div><div class="outcome-tag" id="agent-tag">Move hidden</div></div>
 </div>
-<div class="result" id="result" role="status" aria-live="polite">Preparing the agent…</div><div class="round-label">Choose your next move</div>
-<div class="choices"><button class="move" data-move="0" disabled><span class="choice-art" data-art="0" aria-hidden="true"></span>Rock<small>Key 1</small></button><button class="move" data-move="1" disabled><span class="choice-art" data-art="1" aria-hidden="true"></span>Paper<small>Key 2</small></button><button class="move" data-move="2" disabled><span class="choice-art" data-art="2" aria-hidden="true"></span>Scissors<small>Key 3</small></button></div>
-<p class="tiny">The agent commits to its move before your buttons unlock. It cannot use your current move to choose its action.</p>
+<div class="result" id="result" role="status" aria-live="polite">Preparing the agent…</div><div class="round-label" id="round-label">Choose your next move</div>
+<div class="choices" id="choices"><button class="move" data-move="0" disabled><span class="choice-art" data-art="0" aria-hidden="true"></span>Rock<small>Key 1</small></button><button class="move" data-move="1" disabled><span class="choice-art" data-art="1" aria-hidden="true"></span>Paper<small>Key 2</small></button><button class="move" data-move="2" disabled><span class="choice-art" data-art="2" aria-hidden="true"></span>Scissors<small>Key 3</small></button></div>
+<p class="tiny" id="fair-note">The opponent commits to its move before your buttons unlock. It cannot use your current move to choose its action.</p>
 </section>
-<section class="panel"><h2>Learning dashboard</h2><div class="metrics"><div class="metric"><small>Rounds</small><strong id="rounds">0</strong></div><div class="metric"><small>Online updates</small><strong id="updates">0</strong></div><div class="metric"><small>Agent net / last 50</small><strong id="net">—</strong></div></div>
-<div class="config"><label for="interval">PPO update interval (rounds per rollout)</label><form id="interval-form"><input id="interval" type="number" min="1" max="512" step="1" value="24" required aria-describedby="interval-help"><button type="submit">Apply</button></form><p id="interval-help" class="tiny">Choose 1–512 rounds. Changes apply to the next rollout if one is already in progress. Smaller batches adapt sooner but may be noisier.</p><p id="interval-status" class="tiny" role="status"></p><p id="progress" class="tiny">Next update in 24 rounds.</p><div class="rollout-track" aria-hidden="true"><div id="rollout-fill"></div></div></div>
+<section class="panel"><h2>Learning dashboard</h2><div class="metrics"><div class="metric"><small>Rounds</small><strong id="rounds">0</strong></div><div class="metric"><small>Online updates</small><strong id="updates">0</strong></div><div class="metric"><small id="net-label">Right net / last 50</small><strong id="net">—</strong></div></div>
+<div class="config"><label for="interval">PPO update interval (rounds per rollout)</label><form id="interval-form"><input id="interval" type="number" min="1" max="512" step="1" value="24" required aria-describedby="interval-help"><button id="interval-apply" type="submit">Apply</button></form><p id="interval-help" class="tiny">Choose 1–512 rounds. Changes apply to the next rollout if one is already in progress. Smaller batches adapt sooner but may be noisier.</p><p id="interval-status" class="tiny" role="status"></p><p id="progress" class="tiny">Next update in 24 rounds.</p><div class="rollout-track" aria-hidden="true"><div id="rollout-fill"></div></div></div>
 <details class="policy-toggle" id="policy-panel"><summary>Agent action distribution</summary><p id="policy-context" class="tiny">Play a round to see the probabilities used for that completed round.</p><div class="bars" id="bars"></div><p class="tiny">The current round's probabilities remain hidden. This is the policy that sampled the last completed move, not a prediction of the human's next move.</p></details>
-<h2>Cumulative wins</h2><div class="legend"><span class="human">● Human</span><span class="ai">● PPO</span></div><canvas id="chart" role="img" aria-label="Cumulative human and PPO wins"></canvas>
+<h2>Cumulative wins</h2><div class="legend"><span class="human" id="left-legend">● Human</span><span class="ai" id="right-legend">● PPO</span></div><canvas id="chart" role="img" aria-label="Cumulative human and PPO wins"></canvas>
 </section>
-<section class="panel"><h2>How it works</h2><p>A 24-feature, 24-hidden-unit actor–critic network (700 parameters) is initialized from simulated-opponent PPO pretraining. The model samples its action from a softmax policy and updates using the clipped PPO objective, an immediate-reward value baseline and entropy regularization. No GPU, Python or external libraries are needed.</p><p>Rewards: +1 for an agent win, 0 for a draw, −1 for an agent loss. A uniformly random opponent cannot be reliably beaten; adaptation is not a guarantee that you will lose. Resetting or refreshing restores the same pretrained starting weights and clears this tab’s game history. The update interval controls the number of new samples in each PPO rollout; the default is 24.</p>
-<details><summary>Fairness / commitment proof</summary><p class="tiny">SHA-256 of the string round:action:nonce, with action 0=rock, 1=paper, 2=scissors. The current hash is published before the buttons unlock; the previous move and nonce are revealed after your choice. The code is open and runs locally; this is an educational proof, not a secure multiplayer protocol.</p><div class="tiny">Current commitment: <code id="commit">—</code></div><div class="tiny">Last reveal: <code id="reveal">—</code></div><div class="tiny">Last commitment: <code id="lastcommit">—</code></div><button id="verify" disabled>Verify last round</button><p id="verified" role="status" class="tiny"></p></details>
+<section class="panel"><h2>How it works</h2><p>A 24-feature, 24-hidden-unit actor–critic network (700 parameters) is initialized from simulated-opponent PPO pretraining. The model samples its action from a softmax policy and updates using the clipped PPO objective, an immediate-reward value baseline and entropy regularization. No GPU, Python or external libraries are needed.</p><p>Rewards: +1 for an agent win, 0 for a draw, −1 for an agent loss. A uniformly random opponent cannot be reliably beaten; adaptation is not a guarantee that you will lose. Resetting or refreshing restores the same pretrained starting weights and clears this tab’s game history. The update interval controls the number of new samples in each PPO rollout; the default is 24. Random players sample independently and uniformly from three moves and never train. Automated simulations run the same game and PPO update logic without per-round rendering or commitment hashing; only the final round and aggregate results are displayed.</p>
+<details id="fairness-panel"><summary>Fairness / commitment proof</summary><p class="tiny">SHA-256 of the string round:action:nonce, with action 0=rock, 1=paper, 2=scissors. The current hash is published before the buttons unlock; the previous move and nonce are revealed after your choice. The code is open and runs locally; this is an educational proof, not a secure multiplayer protocol.</p><div class="tiny">Current commitment: <code id="commit">—</code></div><div class="tiny">Last reveal: <code id="reveal">—</code></div><div class="tiny">Last commitment: <code id="lastcommit">—</code></div><button id="verify" disabled>Verify last round</button><p id="verified" role="status" class="tiny"></p></details>
 </section><footer>Runs entirely in this browser tab. Nothing is uploaded by the game or stored remotely. <a href="https://github.com/polylam1994/paper-scissors-rock-RL">Source on GitHub</a>.</footer></main>
 <script>
 "use strict";
@@ -92,6 +96,8 @@ const WEIGHTS=[-0.28960938,-0.08340756,0.34562788,0.77014806,-0.12660611,0.05367
 const names=["Rock","Paper","Scissors"], $=id=>document.getElementById(id),buttons=[...document.querySelectorAll(".move")];
 let agent,hist,buf,score,curve,pending,last,version=0,busy=false;
 let configuredInterval=24,activeInterval=24,lastBatchSize=0;
+let leftMode="human",rightMode="ppo",simulating=false;
+const leftName=()=>leftMode==="human"?"Human":"Random (left)",rightName=()=>rightMode==="ppo"?"PPO agent":"Random (right)";
 function validInterval(n){return Number.isInteger(n)&&n>=1&&n<=512;}
 function requestInterval(n,bufferLength,current){if(!validInterval(n))throw new RangeError("Choose an integer from 1 to 512.");return {configured:n,active:bufferLength===0?n:current};}
 function rolloutStep(length,target,next){return length===target?{train:true,active:next}:{train:false,active:target};}
@@ -117,17 +123,23 @@ function showArena(h=null,a=null,r=null){
  $("result").dataset.outcome=r===null?"":r===1?"loss":r===-1?"win":"draw";
 }
 function renderProgress(){
+ if(rightMode!=="ppo"){$("progress").textContent="Random opponent: no rollout or training."; $("rollout-fill").style.width="0%";$("interval-status").textContent="Saved PPO interval: "+configuredInterval+" rounds (inactive).";return;}
  $("progress").textContent="Next update in "+(activeInterval-buf.length)+" rounds · "+buf.length+"/"+activeInterval+" new samples"+(lastBatchSize?" · Last update: "+lastBatchSize+" samples":"");
  $("rollout-fill").style.width=(100*buf.length/activeInterval)+"%";
  $("interval-status").textContent=activeInterval===configuredInterval?"Active interval: "+activeInterval+" rounds.":"Active interval: "+activeInterval+" rounds. Next rollout: "+configuredInterval+" rounds.";
 }
 
 const cryptoRng=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
+// Reject the single extra 32-bit integer to sample exactly uniformly.
+function randomMove(){let u;do{u=crypto.getRandomValues(new Uint32Array(1))[0];}while(u===4294967295);return u%3;}
+function sampleRight(){return rightMode==="ppo"?agent.sample(features(hist)):{a:randomMove(),p:[1/3,1/3,1/3]};}
+function validRounds(n){return Number.isInteger(n)&&n>=1&&n<=100000;}
 async function hash(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");}
-function lock(v){busy=v;buttons.forEach(b=>b.disabled=v);}
+function lock(v){busy=v;buttons.forEach(b=>b.disabled=v||leftMode!=="human");}
+function syncControls(){const auto=leftMode==="random";$("match-title").textContent=leftName()+" vs. "+rightName();$("left-title").textContent=leftMode==="human"?"You":"Random";$("right-title").textContent=rightName();$("left-score-label").textContent=leftName()+" wins";$("right-score-label").textContent=rightName()+" wins";$("left-legend").textContent="● "+leftName();$("right-legend").textContent="● "+rightName();$("net-label").textContent=rightName()+" net / last 50";$("choices").hidden=auto;$("round-label").hidden=auto;$("fair-note").hidden=auto;$("fairness-panel").hidden=auto;$("arena").classList.toggle("simulation-mode",auto);$("simulation-summary").hidden=true;$("simulation-help").textContent=auto?"Each run starts fresh, executes every round and scheduled PPO update, and shows the final result.":"Select Random on the left to automatically run a fresh simulation.";for(const id of ["left-player","right-player","simulation-rounds","reset","interval","interval-apply"])$(id).disabled=simulating;$("run-simulation").disabled=!auto||simulating;}
 async function prepare(){
  const token=version;lock(true);
- const s=agent.sample(features(hist)),nonce=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join(""),payload=[hist.length+1,s.a,nonce].join(":");
+ const s=sampleRight(),nonce=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join(""),payload=[hist.length+1,s.a,nonce].join(":");
  const commitment=crypto.subtle?await hash(payload):"Unavailable (requires HTTPS)";
  if(token!==version)return;
  pending={...s,payload,commitment};$("commit").textContent=commitment;lock(false);
@@ -138,38 +150,103 @@ function draw(){
  for(let i=0;i<=4;i++){const y=T+hh*(1-i/4);ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.fillText(String(Math.round(max*i/4)),2,y+3);}
  ctx.fillText("0",L,h-5);ctx.textAlign="right";ctx.fillText(String(hist.length)+" rounds",w-R,h-5);ctx.textAlign="left";
  for(const [key,color] of [["human","#aebdff"],["ai","#60e2ba"]]){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2.3;const stride=Math.max(1,Math.ceil(curve.length/1500));for(let i=0;i<curve.length;i+=stride){const x=L+ww*i/n,y=T+hh*(1-curve[i][key]/max);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}if(curve.length>1)ctx.lineTo(L+ww,T+hh*(1-curve[curve.length-1][key]/max));ctx.stroke();}
- c.setAttribute("aria-label","Cumulative wins: human "+score.human+", agent "+score.ai+", over "+hist.length+" rounds.");
+ c.setAttribute("aria-label","Cumulative wins: "+leftName()+" "+score.human+", "+rightName()+" "+score.ai+", over "+hist.length+" rounds.");
 }
 function render(p){
- $("human").textContent=score.human;$("draw").textContent=score.draw;$("ai").textContent=score.ai;$("rounds").textContent=hist.length;$("updates").textContent=agent.updates;
+ $("human").textContent=score.human;$("draw").textContent=score.draw;$("ai").textContent=score.ai;$("rounds").textContent=hist.length;$("updates").textContent=rightMode==="ppo"?agent.updates:0;
  const recent=hist.slice(-50);$("net").textContent=recent.length?(100*recent.reduce((s,r)=>s+r.r,0)/recent.length).toFixed(1)+"%":"—";
  renderProgress();
- $("policy-context").textContent=p?"Probabilities used for completed round "+hist.length+".":"Play a round to see the probabilities used for that completed round.";
+ $("policy-context").textContent=p?(rightMode==="random"?"Uniform random policy (no learning)":"PPO probabilities used for completed round "+hist.length+"."):"Play a round to see the probabilities used for that completed round.";
  $("bars").replaceChildren(...(p||[]).map((v,i)=>{const cell=document.createElement("div");cell.className="barcell";const label=document.createElement("small");label.textContent=names[i]+" "+(v*100).toFixed(0)+"%";const track=document.createElement("div"),fill=document.createElement("div");track.className="track";fill.className="fill";fill.style.width=(v*100)+"%";track.append(fill);cell.append(label,track);return cell;}));
  draw();
 }
+// Shared game transition for interactive play and headless simulation.
+// Both choices are fixed before recording the result, and every completed
+// PPO transition enters the rollout exactly once.
+function advance(h,s){
+ const r=reward(s.a,h);
+ hist.push({h,a:s.a,r});
+ if(r===1)score.ai++;else if(r===-1)score.human++;else score.draw++;
+ curve.push({human:score.human,ai:score.ai});
+ if(rightMode==="ppo"){
+  buf.push({...s,r});
+  const step=rolloutStep(buf.length,activeInterval,configuredInterval);
+  if(step.train){lastBatchSize=buf.length;agent.train(buf);buf=[];activeInterval=step.active;}
+ }
+ return {h,s,r};
+}
+function showCompleted(q){
+ showArena(q.h,q.s.a,q.r);
+ $("result").textContent="Round "+hist.length+" — "+leftName()+": "+names[q.h]+" · "+rightName()+": "+names[q.s.a]+" — "+(q.r===1?rightName()+" wins":q.r===-1?leftName()+" wins":"Draw");
+ render(q.s.p);
+}
 async function play(h){
- if(busy||!pending)return;lock(true);const s=pending;pending=null;const r=reward(s.a,h);
- hist.push({h,a:s.a,r});buf.push({...s,r});if(r===1)score.ai++;else if(r===-1)score.human++;else score.draw++;
- curve.push({human:score.human,ai:score.ai});last=s;$("reveal").textContent=s.payload;$("lastcommit").textContent=s.commitment;$("verify").disabled=!crypto.subtle;$("verified").textContent="";
- showArena(h,s.a,r);
- $("result").textContent="Round "+hist.length+" — You: "+names[h]+" · PPO: "+names[s.a]+" — "+(r===1?"Agent wins":r===-1?"You win":"Draw");
- const step=rolloutStep(buf.length,activeInterval,configuredInterval);
- if(step.train){lastBatchSize=buf.length;agent.train(buf);buf=[];activeInterval=step.active;}
- render(s.p);try{await prepare();}catch(e){$("result").textContent="Unable to prepare next round. Reset to try again.";console.error(e);}
+ if(busy||leftMode!=="human"||!pending)return;
+ lock(true);const s=pending;pending=null;
+ const q=advance(h,s);last=s;
+ $("reveal").textContent=s.payload;$("lastcommit").textContent=s.commitment;$("verify").disabled=!crypto.subtle;$("verified").textContent="";
+ showCompleted(q);
+ try{await prepare();}catch(e){$("result").textContent="Unable to prepare next round. Reset to try again.";console.error(e);}
+}
+function initialize(){
+ version++;lock(true);pending=null;last=null;agent=rightMode==="ppo"?new PPO(cryptoRng,WEIGHTS):null;hist=[];buf=[];score={human:0,draw:0,ai:0};curve=[{human:0,ai:0}];
+ activeInterval=configuredInterval;lastBatchSize=0;
+ $("reveal").textContent="—";$("lastcommit").textContent="—";$("commit").textContent="—";$("verified").textContent="";$("verify").disabled=true;$("policy-panel").open=false;$("simulation-status").textContent="";
+ syncControls();
 }
 async function reset(){
- version++;lock(true);pending=null;last=null;agent=new PPO(cryptoRng,WEIGHTS);hist=[];buf=[];score={human:0,draw:0,ai:0};curve=[{human:0,ai:0}];$("result").textContent="Choose your first move.";$("reveal").textContent="—";$("lastcommit").textContent="—";$("verified").textContent="";$("verify").disabled=true;activeInterval=configuredInterval;lastBatchSize=0;$("policy-panel").open=false;showArena();render(null);try{await prepare();}catch(e){$("result").textContent="Unable to start. Use an HTTPS browser and reset.";console.error(e);}
+ if(simulating)return;
+ if(leftMode==="random"){await simulate();return;}
+ initialize();$("result").textContent="Choose your first move.";showArena();render(null);
+ try{await prepare();}catch(e){$("result").textContent="Unable to start. Use an HTTPS browser and reset.";console.error(e);}
 }
+async function simulate(){
+ if(simulating||leftMode!=="random")return;
+ const count=Number($("simulation-rounds").value);
+ if(!validRounds(count)){$("simulation-status").textContent="Choose a whole number from 1 to 100,000.";return;}
+ // Apply the value in the interval field before beginning a fresh simulation.
+ const interval=Number($("interval").value);
+ if(rightMode==="ppo"&&!validInterval(interval)){$("simulation-status").textContent="Choose a valid PPO interval from 1 to 512.";return;}
+ if(rightMode==="ppo")configuredInterval=interval;
+ simulating=true;initialize();const token=version;
+ $("result").textContent="Running simulation…";$("simulation-status").textContent="Executing "+count.toLocaleString()+" rounds on your CPU. No intermediate moves are rendered.";
+ let q=null;
+ try{
+  // Yield periodically to keep the page responsive. No per-round DOM work,
+  // hashing, animation, skipped transitions, or fabricated outcomes.
+  await new Promise(resolve=>setTimeout(resolve,0));
+  for(let i=0;i<count;i++){
+   const s=sampleRight(),h=randomMove();
+   q=advance(h,s);
+   if((i+1)%256===0&&i+1<count)await new Promise(resolve=>setTimeout(resolve,0));
+   if(token!==version)return;
+  }
+  if(q)showCompleted(q);
+  const winner=score.human===score.ai?"Overall draw":(score.human>score.ai?leftName():rightName())+" wins overall";
+  $("result").dataset.outcome=score.human===score.ai?"draw":score.human>score.ai?"win":"loss";
+  $("result").textContent=count.toLocaleString()+" rounds complete — "+winner;
+  for(const [id,n] of [["left-rate",score.human],["draw-rate",score.draw],["right-rate",score.ai]])$(id).textContent=(100*n/count).toFixed(1)+"%";
+  $("simulation-status").textContent="Completed "+count.toLocaleString()+" rounds · "+(rightMode==="ppo"?agent.updates+" PPO updates · "+buf.length+" samples in the final incomplete rollout (not trained)":"0 PPO updates · both players random")+". Arena shows the last round.";
+ }catch(e){$("simulation-status").textContent="Simulation stopped: "+e.message;render(q?q.s.p:null);console.error(e);}
+ finally{if(token===version){simulating=false;lock(false);syncControls();$("simulation-summary").hidden=hist.length!==count;}}
+}
+async function changeMatch(){
+ if(simulating)return;
+ leftMode=$("left-player").value;rightMode=$("right-player").value;
+ await reset();
+}
+$("left-player").addEventListener("change",changeMatch);
+$("right-player").addEventListener("change",changeMatch);
+$("simulation-form").addEventListener("submit",e=>{e.preventDefault();simulate();});
 document.querySelectorAll("[data-art]").forEach(el=>{el.innerHTML=moveArt(Number(el.dataset.art),"human");});
 $("interval-form").addEventListener("submit",e=>{
- e.preventDefault();const n=Number($("interval").value);
+ e.preventDefault();if(simulating)return;const n=Number($("interval").value);
  if(!validInterval(n)){ $("interval-status").textContent="Choose an integer from 1 to 512.";return; }
  const change=requestInterval(n,buf.length,activeInterval);configuredInterval=change.configured;activeInterval=change.active;renderProgress();
 });
 buttons.forEach(b=>b.addEventListener("click",()=>play(Number(b.dataset.move))));
-$("reset").addEventListener("click",()=>{if(!hist.length||confirm("Clear this session and restore pretrained weights?"))reset();});
+$("reset").addEventListener("click",()=>{if(!hist.length||confirm("Start a fresh match and restore pretrained weights?"))reset();});
 $("verify").addEventListener("click",async()=>{const s=last;if(!s)return;const ok=(await hash(s.payload))===s.commitment;if(last===s)$("verified").textContent=ok?"Verified: revealed move matches the earlier commitment.":"Commitment mismatch.";});
-document.addEventListener("keydown",e=>{if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&["1","2","3"].includes(e.key)&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)){e.preventDefault();play(Number(e.key)-1);}});
-window.addEventListener("resize",()=>{if(score)draw();});reset();
+document.addEventListener("keydown",e=>{if(leftMode==="human"&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&["1","2","3"].includes(e.key)&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)){e.preventDefault();play(Number(e.key)-1);}});
+window.addEventListener("resize",()=>{if(score&&!simulating)draw();});reset();
 </script></body></html>
