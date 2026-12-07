@@ -20,9 +20,9 @@ Both left and right selectors support all nine modes:
 | Win-stay | Repeat own last move after a win; otherwise uniform random |
 | Lose-shift | After a loss, choose uniformly between the two other moves; otherwise repeat |
 | Reactive | Counter the opponent's previous move |
-| Adaptive | Rotate rock-biased, sequential, win-stay, lose-shift, reactive and random every 25 rounds |
+| Random strategy-switching | Randomly choose a rule from rock-biased, sequential, win-stay, lose-shift, reactive and random for each 10-round block; consecutive blocks always use different rules |
 
-History-dependent strategies use a uniform choice when no history exists. Adaptive starts with the rock-biased rule; sequential phases use the global round index. Rule-based strategies do not update weights.
+History-dependent strategies use a uniform choice when no history exists. Random strategy-switching starts with a randomly selected rule, then independently selects uniformly from the other five rules every 10 rounds for each switching participant. Sequential phases use the global round index. Rule-based strategies do not update weights.
 
 Any two non-human participants automatically run the selected number of rounds (default 100; range 1–100,000). Click Run simulation to repeat with new settings. Each new match starts with fresh history and fresh pretrained PPO weights. Both moves are sampled using only past history before any rewards or model updates. Each PPO has its own model, optimizer, history (own reward and actions), and rollout. The dashboard reports total PPO updates and per-side rollout counts; with two PPO agents, 100 rounds at the default interval of 3 produce 33 updates per agent, 66 total, with one sample left per agent. Incomplete final batches are not trained. Intermediate DOM rendering and animations are skipped. The last round, aggregate rates, chart and hidden per-side action distributions are shown at completion. Local two-human mode hides the first selection in the interface but is not a secure protocol.
 
@@ -43,7 +43,7 @@ Any two non-human participants automatically run the selected number of rounds (
 | Reactive | +47.7% | +63.8% |
 | Switching | +78.2% | +87.4% |
 
-These are simulated opponents from the same strategy family used during pretraining, not human trials or a controlled comparison with a frozen policy. No guarantee of beating a human, especially one playing randomly.
+These are original simulated opponents from the same strategy family used during pretraining, not human trials or a controlled comparison with a frozen policy. The switching results predate the current randomized 10-round switching mode. No guarantee of beating a human, especially one playing randomly.
 
 ## Deployment
 
